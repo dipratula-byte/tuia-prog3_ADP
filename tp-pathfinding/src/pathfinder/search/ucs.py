@@ -23,7 +23,44 @@ class UniformCostSearch:
         reached[root.state] = root.cost
 
         # Initialize frontier with the root node
-        # TODO Complete the rest!!
-        # ...
+        frontera = PriorityQueueFrontier()
+        frontera.add(root, priority=root.cost)
+
+        # Itero
+        while not frontera.is_empty():
+            dondemeparo = frontera.pop()
+            # dondemeparo toma el nodo de menor costo acumulado
+            # el nodo sale de la priority queue cuando lo tomamos
+
+            # si el costo actual es peor que el ya registrado, lo descarto
+            if dondemeparo.cost > reached[dondemeparo.state]:
+                continue
+
+            for a in grid.actions(dondemeparo.state):
+                pegadito = grid.result(dondemeparo.state, a)
+                # para todas acciones del nodo actual calculo el estado resultado
+
+                nuevo_costo = dondemeparo.cost + grid.individual_cost(dondemeparo.state, a)
+                # acumulo el costo de camino
+
+                # tengo en cuenta el nodo si no fue visitado o es el menos costoso
+                if pegadito not in reached or nuevo_costo < reached[pegadito]:
+                    elproximo = Node(
+                        "",
+                        pegadito,
+                        cost=nuevo_costo,
+                        parent=dondemeparo,
+                        action=a
+                    )
+                    # el proximo es el nodo alcanzado con menor costo
+
+                    reached[pegadito] = nuevo_costo
+
+                    # aplico test obj
+                    if grid.objective_test(pegadito):
+                        return Solution(elproximo, reached)
+                    
+                    # agrego a la frontera con prioridad = costo acumulado
+                    frontera.add(elproximo, priority=nuevo_costo)
 
         return NoSolution(reached)
